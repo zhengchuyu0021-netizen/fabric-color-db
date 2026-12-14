@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>布料色卡色号对照库</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --my-bg: #eff6ff;
+      --my-text: #1d4ed8;
+      --my-border: #bfdbfe;
+      --sup-bg: #fff7ed;
+      --sup-text: #c2410c;
+      --sup-border: #fed7aa;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+    }
+    .stats {
+      display: flex;
+      gap: 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .stats strong {
+      color: var(--text);
+      font-size: 15px;
+      margin-right: 2px;
+    }
+    .container {
+      max-width: 1240px;
+      margin: 20px auto;
+      padding: 0 20px 40px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 9px 18px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { background: #e5e7eb66; color: var(--text); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .panel {
+      display: none;
+    }
+    .panel.active {
+      display: block;
+    }
+    .box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    input[type="text"], input[type="number"], select, textarea {
+      border: 1px solid #d1d5db;
+      border-radius: 7px;
+      padding: 8px 11px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:hover { background: #f3f4f6; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+    }
+    .badge-my {
+      background: var(--my-bg);
+      color: var(--my-text);
+      border: 1px solid var(--my-border);
+    }
+    .badge-sup {
+      background: var(--sup-bg);
+      color: var(--sup-text);
+      border: 1px solid var(--sup-border);
+    }
+    .badge-err {
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: #f9fafb;
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    tr:hover td { background: #f9fafb; }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 36px 12px;
+      font-size: 14px;
+    }
+    .manage-grid {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .manage-grid { grid-template-columns: 1fr; }
+    }
+    .card-item {
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: all 0.12s;
+      background: #fff;
+    }
+    .card-item:hover { border-color: #93c5fd; background: #f8fafc; }
+    .card-item.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+    .card-item .title { font-weight: 700; font-size: 14px; }
+    .card-item .sub { font-size: 12px; color: var(--muted); margin-top: 2px; display: flex; justify-content: space-between; }
+    .convert-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .convert-grid { grid-template-columns: 1fr; }
+    }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 520px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.18);
+    }
+    .modal h3 { margin: 0 0 14px; font-size: 17px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #374151; }
+    .field input, .field textarea { width: 100%; }
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s;
+      pointer-events: none;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .summary-bar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .pill-ok { background: #dcfce7; color: #166534; }
+    .pill-warn { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span style="font-size:22px;">🎨</span>
+      <h1>布料色卡色号对照库</h1>
+    </div>
+    <div class="row">
+      <div class="stats" id="statsBar">
+        <span><strong id="statSuppliers">0</strong> 供应商</span>
+        <span><strong id="statCards">0</strong> 色卡</span>
+        <span><strong id="statMappings">0</strong> 色号</span>
+      </div>
+      <button class="btn btn-primary" onclick="openCardModal()">+ 新建色卡</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="search" onclick="switchTab('search')">🔍 快速查询</button>
+      <button class="tab-btn" data-tab="convert" onclick="switchTab('convert')">📋 批量调货转换</button>
+      <button class="tab-btn" data-tab="manage" onclick="switchTab('manage')">🗂️ 色卡与数据管理</button>
+    </div>
+
+    <!-- Tab 1: 快速查询 -->
+    <section id="tab-search" class="panel active">
+      <div class="box">
+        <div class="row">
+          <select id="searchSupplier" onchange="onSearchSupplierChange()" style="min-width:150px;">
+            <option value="">全部供应商</option>
+          </select>
+          <select id="searchCard" onchange="runSearch()" style="min-width:190px;">
+            <option value="">全部色卡/布料</option>
+          </select>
+          <select id="searchMode" onchange="runSearch()">
+            <option value="all">双向查（自家/供应商/颜色）</option>
+            <option value="my">仅查自家色号</option>
+            <option value="supplier">仅查供应商色号</option>
+          </select>
+          <input type="text" id="searchQuery" placeholder="输入色号或颜色名，如 12、A05、奶白..." style="flex:1; min-width:220px;" oninput="runSearch()" />
+          <label style="font-size:13px; color:var(--muted); display:flex; align-items:center; gap:4px; cursor:pointer;">
+            <input type="checkbox" id="searchExact" onchange="runSearch()" /> 精确匹配
+          </label>
+          <button class="btn" onclick="resetSearch()">重置</button>
+        </div>
+        <div class="hint">提示：点击任意色号标签即可一键复制到剪贴板。</div>
+      </div>
+
+      <div class="box" style="padding:0; overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>供应商</th>
+              <th>色卡 / 布料型号</th>
+              <th>自家色号</th>
+              <th>供应商色号</th>
+              <th>颜色名称</th>
+              <th>备注</th>
+            </tr>
+          </thead>
+          <tbody id="searchResults">
+            <tr><td colspan="6" class="empty">暂无数据，请先新建色卡或在聊天中发色卡图片给我入库。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab 2: 批量调货转换 -->
+    <section id="tab-convert" class="panel">
+      <div class="convert-grid">
+        <div class="box">
+          <div class="field">
+            <label>1. 选择要调货的色卡</label>
+            <select id="convertCard" style="width:100%;"></select>
+          </div>
+          <div class="field">
+            <label>2. 选择转换方向</label>
+            <select id="convertDir" style="width:100%;">
+              <option value="my_to_supplier">自家色号 → 供应商色号（发给供应商调货）</option>
+              <option value="supplier_to_my">供应商色号 → 自家色号（核对供应商来货）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>3. 粘贴色号列表</label>
+            <textarea id="convertInput" rows="10" placeholder="支持以下任意格式：&#10;1, 5, 12, 28&#10;&#10;或者每行一个（可带数量/米数，会自动保留）：&#10;12 50米&#10;28 2匹&#10;35 100米"></textarea>
+            <div class="hint">支持自动忽略前导 0 和“号/#”字（如输入 01 或 1号 都能匹配 1）。</div>
+          </div>
+          <div class="row">
+            <button class="btn btn-primary" onclick="runConvert()">一键转换</button>
+            <button class="btn" onclick="document.getElementById('convertInput').value=''; document.getElementById('convertOutput').innerHTML='<div class=empty>请在左侧输入色号后点击「一键转换」。</div>';">清空</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+            <strong style="font-size:15px;">转换结果</strong>
+            <div class="row">
+              <button class="btn btn-sm btn-primary" onclick="copyConvertResult('target')">复制目标色号（发供应商）</button>
+              <button class="btn btn-sm" onclick="copyConvertResult('pair')">复制完整对照</button>
+            </div>
+          </div>
+          <div id="convertSummary" class="summary-bar"></div>
+          <div id="convertOutput" style="overflow-x:auto;">
+            <div class="empty">请在左侧选择色卡、粘贴色号，然后点击「一键转换」。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: 色卡与数据管理 -->
+    <section id="tab-manage" class="panel">
+      <div class="manage-grid">
+        <div class="box">
+          <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+            <strong>色卡列表</strong>
+            <button class="btn btn-sm btn-primary" onclick="openCardModal()">+ 新建</button>
+          </div>
+          <input type="text" id="cardFilter" placeholder="筛选供应商或布料..." style="width:100%; margin-bottom:10px;" oninput="renderCardSidebar()" />
+          <div id="cardList"></div>
+        </div>
+
+        <div class="box" id="cardDetailBox">
+          <div class="empty">请在左侧选择一张色卡，或点击「+ 新建色卡」。</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 新建/编辑色卡弹窗 -->
+  <div class="modal-backdrop" id="cardModal">
+    <div class="modal">
+      <h3 id="cardModalTitle">新建色卡</h3>
+      <input type="hidden" id="editCardId" />
+      <div class="field">
+        <label>供应商名称 *</label>
+        <input type="text" id="cardSupplier" placeholder="例如：柯桥宏达纺织" />
+      </div>
+      <div class="field">
+        <label>自家布料 / 色卡型号 *</label>
+        <input type="text" id="cardFabric" placeholder="例如：A801 加密雪纺" />
+      </div>
+      <div class="field">
+        <label>供应商侧叫法（可选，如与自家不同）</label>
+        <input type="text" id="cardSupplierName" placeholder="例如：HD-120D" />
+      </div>
+      <div class="field">
+        <label>备注（可选）</label>
+        <textarea id="cardNotes" rows="2" placeholder="门幅、克重、调货说明等"></textarea>
+      </div>
+      <div class="row" style="justify-content:flex-end; margin-top:16px;">
+        <button class="btn" onclick="closeCardModal()">取消</button>
+        <button class="btn btn-primary" onclick="saveCard()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 批量录入弹窗 -->
+  <div class="modal-backdrop" id="bulkModal">
+    <div class="modal" style="max-width:600px;">
+      <h3>批量粘贴录入色号</h3>
+      <div class="hint" style="margin-bottom:10px;">
+        每行一条，用空格、Tab（直接从 Excel 复制粘贴）、逗号或 <code>-&gt;</code> 分隔：<br />
+        <strong>自家色号 &nbsp; 供应商色号 &nbsp; [颜色名] &nbsp; [备注]</strong><br />
+        例如：<code>1 15 奶白</code> 或 <code>2 -> 8 藏青</code>（已存在的自家色号会自动更新）
+      </div>
+      <textarea id="bulkText" rows="12" style="width:100%;" placeholder="1&#9;15&#9;奶白&#10;2&#9;8&#9;藏青&#10;3&#9;22&#9;浅灰"></textarea>
+      <div class="row" style="justify-content:flex-end; margin-top:14px;">
+        <button class="btn" onclick="closeBulkModal()">取消</button>
+        <button class="btn btn-primary" onclick="submitBulkImport()">确认导入</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let allCards = [];
+    let selectedCardId = null;
+    let lastConvertResult = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, {
+        headers: { 'Content-Type': 'application/json' },
+        ...opts,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || '请求失败');
+      return data;
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function copyText(text, label = '已复制') {
+      navigator.clipboard.writeText(text).then(() => showToast(`${label}：${text}`)).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(`${label}：${text}`);
+      });
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+      if (tab === 'search') runSearch();
+      if (tab === 'manage' && selectedCardId) loadCardDetail(selectedCardId);
+    }
+
+    async function loadStats() {
+      const s = await api('/api/stats');
+      document.getElementById('statSuppliers').textContent = s.suppliers;
+      document.getElementById('statCards').textContent = s.cards;
+      document.getElementById('statMappings').textContent = s.mappings;
+    }
+
+    async function loadCards() {
+      const data = await api('/api/cards');
+      allCards = data.cards || [];
+      populateSelects();
+      renderCardSidebar();
+      await loadStats();
+      if (selectedCardId && !allCards.some(c => c.id === selectedCardId)) {
+        selectedCardId = null;
+      }
+      if (!selectedCardId && allCards.length > 0) {
+        selectedCardId = allCards[0].id;
+      }
+      if (selectedCardId) {
+        loadCardDetail(selectedCardId);
+      } else {
+        document.getElementById('cardDetailBox').innerHTML = '<div class="empty">暂无色卡，请点击右上角「+ 新建色卡」。</div>';
+      }
+    }
+
+    function populateSelects() {
+      const suppliers = [...new Set(allCards.map(c => c.supplier))];
+      const supSel = document.getElementById('searchSupplier');
+      const prevSup = supSel.value;
+      supSel.innerHTML = '<option value="">全部供应商</option>' +
+        suppliers.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      if (suppliers.includes(prevSup)) supSel.value = prevSup;
+
+      updateSearchCardOptions();
+
+      const convSel = document.getElementById('convertCard');
+      const prevConv = convSel.value;
+      if (allCards.length === 0) {
+        convSel.innerHTML = '<option value="">（暂无色卡）</option>';
+      } else {
+        convSel.innerHTML = allCards.map(c =>
+          `<option value="${c.id}">${escapeHtml(c.supplier)} - ${escapeHtml(c.fabric_name)} (${c.color_count}色)</option>`
+        ).join('');
+        if (allCards.some(c => String(c.id) === prevConv)) convSel.value = prevConv;
+      }
+    }
+
+    function updateSearchCardOptions() {
+      const sup = document.getElementById('searchSupplier').value;
+      const cardSel = document.getElementById('searchCard');
+      const prev = cardSel.value;
+      const filtered = sup ? allCards.filter(c => c.supplier === sup) : allCards;
+      cardSel.innerHTML = '<option value="">全部色卡/布料</option>' +
+        filtered.map(c => `<option value="${c.id}">${escapeHtml(c.supplier)} - ${escapeHtml(c.fabric_name)}</option>`).join('');
+      if (filtered.some(c => String(c.id) === prev)) cardSel.value = prev;
+    }
+
+    function onSearchSupplierChange() {
+      updateSearchCardOptions();
+      runSearch();
+    }
+
+    function resetSearch() {
+      document.getElementById('searchSupplier').value = '';
+      updateSearchCardOptions();
+      document.getElementById('searchCard').value = '';
+      document.getElementById('searchMode').value = 'all';
+      document.getElementById('searchQuery').value = '';
+      document.getElementById('searchExact').checked = false;
+      runSearch();
+    }
+
+    async function runSearch() {
+      const params = new URLSearchParams();
+      const sup = document.getElementById('searchSupplier').value;
+      const cid = document.getElementById('searchCard').value;
+      const mode = document.getElementById('searchMode').value;
+      const q = document.getElementById('searchQuery').value.trim();
+      const exact = document.getElementById('searchExact').checked ? '1' : '0';
+      if (sup) params.set('supplier', sup);
+      if (cid) params.set('card_id', cid);
+      params.set('mode', mode);
+      if (q) params.set('q', q);
+      params.set('exact', exact);
+
+      const data = await api('/api/mappings?' + params.toString());
+      const rows = data.mappings || [];
+      const tbody = document.getElementById('searchResults');
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty">未找到匹配的色号记录。</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td>${escapeHtml(r.supplier)}</td>
+          <td>
+            <strong>${escapeHtml(r.fabric_name)}</strong>
+            ${r.supplier_card_name ? `<div style="font-size:12px;color:var(--muted);">供方: ${escapeHtml(r.supplier_card_name)}</div>` : ''}
+          </td>
+          <td><span class="badge badge-my" title="点击复制" onclick="copyText('${escapeHtml(r.my_code)}','自家色号')">${escapeHtml(r.my_code)}</span></td>
+          <td><span class="badge badge-sup" title="点击复制" onclick="copyText('${escapeHtml(r.supplier_code)}','供应商色号')">${escapeHtml(r.supplier_code)}</span></td>
+          <td>${escapeHtml(r.color_name || '-')}</td>
+          <td style="color:var(--muted);">${escapeHtml(r.notes || '')}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function runConvert() {
+      const cardId = document.getElementById('convertCard').value;
+      const direction = document.getElementById('convertDir').value;
+      const text = document.getElementById('convertInput').value.trim();
+      if (!cardId) return showToast('请先创建并选择一张色卡');
+      if (!text) return showToast('请输入需要转换的色号');
+
+      try {
+        const res = await api('/api/convert', {
+          method: 'POST',
+          body: JSON.stringify({ card_id: Number(cardId), direction, text }),
+        });
+        lastConvertResult = res;
+        renderConvertResult(res);
+      } catch (e) {
+        showToast(e.message);
+      }
+    }
+
+    function renderConvertResult(res) {
+      const sum = document.getElementById('convertSummary');
+      sum.innerHTML = `
+        <span>色卡：<strong>${escapeHtml(res.card.supplier)} - ${escapeHtml(res.card.fabric_name)}</strong></span>
+        <span class="pill pill-ok">匹配成功 ${res.matched} 条</span>
+        ${res.unmatched > 0 ? `<span class="pill pill-warn">未找到 ${res.unmatched} 条</span>` : ''}
+      `;
+
+      const isMy2Sup = res.direction === 'my_to_supplier';
+      const srcLabel = isMy2Sup ? '输入的自家色号' : '输入的供应商色号';
+      const dstLabel = isMy2Sup ? '对应供应商色号' : '对应自家色号';
+      const srcBadge = isMy2Sup ? 'badge-my' : 'badge-sup';
+      const dstBadge = isMy2Sup ? 'badge-sup' : 'badge-my';
+
+      const rowsHtml = res.items.map((item, idx) => {
+        if (!item.found) {
+          return `
+            <tr style="background:#fef2f2;">
+              <td>${idx + 1}</td>
+              <td><span class="badge ${srcBadge}">${escapeHtml(item.input)}</span></td>
+              <td><span class="badge badge-err">未找到</span></td>
+              <td>-</td>
+              <td>${escapeHtml(item.extra || '')}</td>
+            </tr>
+          `;
+        }
+        const targetCodes = item.targets.map(t => `<span class="badge ${dstBadge}" onclick="copyText('${escapeHtml(t.code)}','色号')">${escapeHtml(t.code)}</span>`).join(' ');
+        const colorNames = item.targets.map(t => t.color_name).filter(Boolean).join(' / ');
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><span class="badge ${srcBadge}">${escapeHtml(item.input)}</span></td>
+            <td>${targetCodes}</td>
+            <td>${escapeHtml(colorNames || '-')}</td>
+            <td>${escapeHtml(item.extra || '')}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('convertOutput').innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th style="width:45px;">#</th>
+              <th>${srcLabel}</th>
+              <th>${dstLabel}</th>
+              <th>颜色名</th>
+              <th>附带数量/备注</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+    }
+
+    function copyConvertResult(mode) {
+      if (!lastConvertResult || !lastConvertResult.items.length) {
+        return showToast('请先执行转换');
+      }
+      const cardTitle = lastConvertResult.card.supplier_card_name || lastConvertResult.card.fabric_name;
+      const lines = [];
+      if (mode === 'target') {
+        lines.push(`【${cardTitle}】`);
+        for (const it of lastConvertResult.items) {
+          if (it.found) {
+            const codes = it.targets.map(t => t.code).join('/');
+            lines.push(it.extra ? `${codes}  ${it.extra}` : codes);
+          } else {
+            lines.push(`(未找到: ${it.input})${it.extra ? ' ' + it.extra : ''}`);
+          }
+        }
+      } else {
+        lines.push(`【${lastConvertResult.card.supplier} - ${lastConvertResult.card.fabric_name}】`);
+        for (const it of lastConvertResult.items) {
+          if (it.found) {
+            const codes = it.targets.map(t => t.code).join('/');
+            lines.push(`${it.input} → ${codes}${it.extra ? '  ' + it.extra : ''}`);
+          } else {
+            lines.push(`${it.input} → 未找到${it.extra ? '  ' + it.extra : ''}`);
+          }
+        }
+      }
+      copyText(lines.join('\n'), '已复制转换结果');
+    }
+
+    function renderCardSidebar() {
+      const kw = (document.getElementById('cardFilter').value || '').trim().toLowerCase();
+      const list = allCards.filter(c =>
+        !kw ||
+        c.supplier.toLowerCase().includes(kw) ||
+        c.fabric_name.toLowerCase().includes(kw) ||
+        (c.supplier_card_name || '').toLowerCase().includes(kw)
+      );
+      const container = document.getElementById('cardList');
+      if (list.length === 0) {
+        container.innerHTML = '<div class="empty" style="padding:20px 8px;">没有匹配的色卡</div>';
+        return;
+      }
+      container.innerHTML = list.map(c => `
+        <div class="card-item ${c.id === selectedCardId ? 'active' : ''}" onclick="selectCard(${c.id})">
+          <div class="title">${escapeHtml(c.fabric_name)}</div>
+          <div class="sub">
+            <span>${escapeHtml(c.supplier)}</span>
+            <span>${c.color_count} 色</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectCard(id) {
+      selectedCardId = id;
+      renderCardSidebar();
+      loadCardDetail(id);
+    }
+
+    async function loadCardDetail(cardId) {
+      const card = allCards.find(c => c.id === cardId);
+      if (!card) return;
+      const data = await api(`/api/mappings?card_id=${cardId}`);
+      const rows = data.mappings || [];
+
+      const box = document.getElementById('cardDetailBox');
+      box.innerHTML = `
+        <div class="row" style="justify-content:space-between; margin-bottom:12px;">
+          <div>
+            <h2 style="margin:0; font-size:18px;">${escapeHtml(card.fabric_name)}</h2>
+            <div style="font-size:13px; color:var(--muted); margin-top:2px;">
+              供应商：<strong>${escapeHtml(card.supplier)}</strong>
+              ${card.supplier_card_name ? ` ｜ 供应商侧名称：${escapeHtml(card.supplier_card_name)}` : ''}
+              ${card.notes ? ` ｜ 备注：${escapeHtml(card.notes)}` : ''}
+            </div>
+          </div>
+          <div class="row">
+            <button class="btn btn-sm btn-primary" onclick="openBulkModal()">批量粘贴录入</button>
+            <a class="btn btn-sm" href="/api/export?card_id=${card.id}" style="text-decoration:none;">导出 CSV</a>
+            <button class="btn btn-sm" onclick="openCardModal(${card.id})">编辑色卡</button>
+            <button class="btn btn-sm btn-danger" onclick="removeCard(${card.id})">删除色卡</button>
+          </div>
+        </div>
+
+        <div class="row" style="background:#f9fafb; padding:10px; border-radius:8px; margin-bottom:14px;">
+          <input type="text" id="newMyCode" placeholder="自家色号 *" style="width:120px;" />
+          <input type="text" id="newSupCode" placeholder="供应商色号 *" style="width:120px;" />
+          <input type="text" id="newColorName" placeholder="颜色名（可选）" style="width:130px;" />
+          <input type="text" id="newNotes" placeholder="备注（可选）" style="flex:1; min-width:120px;" />
+          <button class="btn btn-primary" onclick="addSingleMapping(${card.id})">+ 添加/更新</button>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>自家色号</th>
+                <th>供应商色号</th>
+                <th>颜色名称</th>
+                <th>备注</th>
+                <th style="width:80px;">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.length === 0 ? '<tr><td colspan="5" class="empty">这张色卡还没有色号，可在上方单条添加或点击「批量粘贴录入」。</td></tr>' :
+                rows.map(r => `
+                  <tr>
+                    <td><span class="badge badge-my" onclick="copyText('${escapeHtml(r.my_code)}','自家色号')">${escapeHtml(r.my_code)}</span></td>
+                    <td><span class="badge badge-sup" onclick="copyText('${escapeHtml(r.supplier_code)}','供应商色号')">${escapeHtml(r.supplier_code)}</span></td>
+                    <td>${escapeHtml(r.color_name || '-')}</td>
+                    <td style="color:var(--muted);">${escapeHtml(r.notes || '')}</td>
+                    <td><button class="btn btn-sm btn-danger" onclick="removeMapping(${r.id})">删除</button></td>
+                  </tr>
+                `).join('')
+              }
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    async function addSingleMapping(cardId) {
+      const my_code = document.getElementById('newMyCode').value.trim();
+      const supplier_code = document.getElementById('newSupCode').value.trim();
+      const color_name = document.getElementById('newColorName').value.trim();
+      const notes = document.getElementById('newNotes').value.trim();
+      if (!my_code || !supplier_code) return showToast('请填写自家色号和供应商色号');
+      try {
+        await api('/api/mappings', {
+          method: 'POST',
+          body: JSON.stringify({ card_id: cardId, my_code, supplier_code, color_name, notes }),
+        });
+        showToast('已保存色号对照');
+        await loadCards();
+      } catch (e) {
+        showToast(e.message);
+      }
+    }
+
+    async function removeMapping(id) {
+      if (!confirm('确定删除这条色号对照吗？')) return;
+      await api(`/api/mappings/${id}`, { method: 'DELETE' });
+      showToast('已删除');
+      await loadCards();
+    }
+
+    function openCardModal(cardId = null) {
+      const modal = document.getElementById('cardModal');
+      if (cardId) {
+        const c = allCards.find(x => x.id === cardId);
+        document.getElementById('cardModalTitle').textContent = '编辑色卡';
+        document.getElementById('editCardId').value = c.id;
+        document.getElementById('cardSupplier').value = c.supplier;
+        document.getElementById('cardFabric').value = c.fabric_name;
+        document.getElementById('cardSupplierName').value = c.supplier_card_name || '';
+        document.getElementById('cardNotes').value = c.notes || '';
+      } else {
+        document.getElementById('cardModalTitle').textContent = '新建色卡';
+        document.getElementById('editCardId').value = '';
+        document.getElementById('cardSupplier').value = '';
+        document.getElementById('cardFabric').value = '';
+        document.getElementById('cardSupplierName').value = '';
+        document.getElementById('cardNotes').value = '';
+      }
+      modal.classList.add('open');
+    }
+
+    function closeCardModal() {
+      document.getElementById('cardModal').classList.remove('open');
+    }
+
+    async function saveCard() {
+      const idRaw = document.getElementById('editCardId').value;
+      const payload = {
+        id: idRaw ? Number(idRaw) : null,
+        supplier: document.getElementById('cardSupplier').value.trim(),
+        fabric_name: document.getElementById('cardFabric').value.trim(),
+        supplier_card_name: document.getElementById('cardSupplierName').value.trim(),
+        notes: document.getElementById('cardNotes').value.trim(),
+      };
+      if (!payload.supplier || !payload.fabric_name) {
+        return showToast('供应商和布料/色卡型号不能为空');
+      }
+      try {
+        const res = await api('/api/cards', { method: 'POST', body: JSON.stringify(payload) });
+        selectedCardId = res.card.id;
+        closeCardModal();
+        showToast('色卡已保存');
+        await loadCards();
+        switchTab('manage');
+      } catch (e) {
+        showToast(e.message);
+      }
+    }
+
+    async function removeCard(cardId) {
+      if (!confirm('删除色卡会同时删除其下所有色号对照，确定删除吗？')) return;
+      await api(`/api/cards/${cardId}`, { method: 'DELETE' });
+      showToast('色卡已删除');
+      selectedCardId = null;
+      await loadCards();
+    }
+
+    function openBulkModal() {
+      document.getElementById('bulkText').value = '';
+      document.getElementById('bulkModal').classList.add('open');
+    }
+
+    function closeBulkModal() {
+      document.getElementById('bulkModal').classList.remove('open');
+    }
+
+    async function submitBulkImport() {
+      const text = document.getElementById('bulkText').value.trim();
+      if (!text) return showToast('请粘贴色号数据');
+      try {
+        const res = await api('/api/mappings/batch', {
+          method: 'POST',
+          body: JSON.stringify({ card_id: selectedCardId, text }),
+        });
+        closeBulkModal();
+        showToast(`成功导入/更新 ${res.result.saved} 条色号`);
+        await loadCards();
+      } catch (e) {
+        showToast(e.message);
+      }
+    }
+
+    // Init
+    (async function init() {
+      await loadCards();
+      await runSearch();
+    })();
+  </script>
+</body>
+</html>
